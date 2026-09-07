@@ -40,7 +40,7 @@ int scanArp(const options_t *options){
 
   int fdArp = settupSocket();
   
-  if(getCommandOutput(command, ifName) == -1)return 2;
+  if(getCommandOutput(command, ifName, sizeof(ifName)) == -1)return 2;
   int ifIndex = getIfIndex(ifName);
   if(ifIndex == -1)return 1;
   int retVal = getSourceInfo(ifName, sourceMac, &sourceIp, &subMaskBin);
@@ -52,7 +52,16 @@ int scanArp(const options_t *options){
 
   uint32_t network = sourceIp & subMaskBin;
   uint32_t broadcast = network | ~subMaskBin;
+  uint32_t startIp = network + 1;
+  uint32_t endIp = 0;
 
+  if(options->start == 1){
+    startIp = options->startIp;
+    startIp = ntohl(startIp);
+  }
+  if(options->end == 1){
+    endIp = options->endIp;
+  }
   
   socket_addr.sll_family = ARPHRD_ETHER;
   socket_addr.sll_ifindex = ifIndex;
@@ -60,7 +69,7 @@ int scanArp(const options_t *options){
   memset(socket_addr.sll_addr, 0xff, 6);
 
   uint8_t buffer[4096] = {0};
-  for(uint32_t ip = network + 1; ip < broadcast; ip++){
+  for(uint32_t ip = startIp; ip < broadcast; ip++){
     if(ip == sourceIp)continue;
     struct arp_packet frame = buildFrame(sourceMac, sourceIp, ip);
     ssize_t bytesSent = sendto(fdArp, &frame, sizeof(frame), 0, (struct sockaddr*)&socket_addr, sizeof(socket_addr));
@@ -115,6 +124,9 @@ int scanArp(const options_t *options){
         }
         break;
       }
+    }
+    if(ip == htonl(endIp)){
+      return 0;
     }
   }
   return 0;

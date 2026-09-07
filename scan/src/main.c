@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdint.h>
+#include <arpa/inet.h>
 #include <getopt.h>
 #include "arp/scan_arp.h"
 #include "options.h"
@@ -17,8 +19,15 @@ void printUsage(void){
           "  -h, --help                    show help\n"
           "  -r, --recursive               see each sent request\n"
           "  -m, --mac                     get each device mac addr (auto adds arp protocol)\n"
-          "  -o <file>, --output <file>    specify a output destination file\n");
+          "  -o <file>, --output <file>    specify a output destination file\n"
+          "  --start <Ip>                  from which IP to start (IPv4)\n"
+          "  --end <Ip>                    what IP to end on (IPv4)\n");
 }
+
+enum {
+  OPTION_START = 100,
+  OPTION_END = 101
+};
 
 static struct option longOptions[] = {
   {"help", no_argument, 0, 'h'},
@@ -26,9 +35,18 @@ static struct option longOptions[] = {
   {"recursive", no_argument, 0, 'r'},
   {"mac", no_argument, 0, 'm'},
   {"output", required_argument, 0, 'o'},
+  {"start", required_argument, 0, OPTION_START},
+  {"end", required_argument, 0, OPTION_END},
   {0, 0, 0, 0}
 };
 
+uint32_t validIp(char *ip){
+  struct in_addr addr = {0};
+  if(inet_pton(AF_INET, ip, &addr) != 1){
+    return 1;
+  }
+  return addr.s_addr;
+}
 
 int main(int argc, char *argv[]){
   int optionVal;
@@ -53,9 +71,35 @@ int main(int argc, char *argv[]){
         options.output = 1;
         options.file = optarg;
         if(options.file == NULL){
-          printError("specify output file");
+          printError("specify output file\n");
           return 1;
         }
+        break;
+      case OPTION_START:
+        options.start = 1;
+        if(optarg == NULL){
+          printError("specify ip to start from\n");
+          return 1;
+        }
+        uint32_t s = validIp(optarg);
+        if(s == 1){
+          printError("wrong ip format");
+          return 1;
+        }
+        options.startIp = s;
+        break;
+      case OPTION_END:
+        options.end = 1;
+        if(optarg == NULL){
+          printError("specify ip to end at\n");
+          return 1;
+        }
+        uint32_t e = validIp(optarg);
+        if(s == 1){
+          printError("wrong ip format");
+          return 1;
+        }
+        options.endIp = e;
         break;
       default:
         break;

@@ -18,7 +18,7 @@ int getIfIndex(char *ifName){
   return index;
 }
 
-int getCommandOutput(const char *command, char *buf){
+int getCommandOutput(const char *command, char *buf, size_t bufSize){
   if(!command || !buf){
     return -1;
   }
@@ -26,7 +26,7 @@ int getCommandOutput(const char *command, char *buf){
   FILE *cmd = popen(command, "r");
   if(!cmd)return -1;
 
-  if(!fgets(buf, sizeof(buf), cmd)){
+  if(!fgets(buf, bufSize, cmd)){
     pclose(cmd);
     buf[0] = '\0';
     return -1;

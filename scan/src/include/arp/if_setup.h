@@ -2,13 +2,14 @@
 #define IF_SETUP_H
 
 #include <stdint.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 
-int getCommandOutput(const char *command, char *buf);
+int getCommandOutput(const char *command, char *buf, size_t bufSize);
 int getIfIndex(char *ifName);
 
 #ifdef __cplusplus
