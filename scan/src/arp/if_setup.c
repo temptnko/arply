@@ -19,7 +19,7 @@ int getIfIndex(char *ifName){
 }
 
 int getCommandOutput(const char *command, char *buf, size_t bufSize){
-  if(!command || !buf){
+  if(!command || !buf || !bufSize){
     return -1;
   }
   buf[0] = '\0'; 
