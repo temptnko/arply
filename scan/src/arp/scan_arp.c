@@ -28,9 +28,7 @@ long long nowMs(void){
 }
 
 int scanArp(const options_t *options){
-  const char command[] ="nmcli -t -f DEVICE,TYPE,STATE dev status | awk -F: '$2==\"wifi\" && $3==\"connected\"{print $1; exit}'";
-
-  char ifName[64] = {0};
+  char ifName[48] = {0};
 
   uint8_t sourceMac[6] = {0};
 
@@ -40,7 +38,7 @@ int scanArp(const options_t *options){
 
   int fdArp = settupSocket();
   
-  if(getCommandOutput(command, ifName, sizeof(ifName)) == -1)return 2;
+  if(plsIf(ifName) == -1)return 2;
   int ifIndex = getIfIndex(ifName);
   if(ifIndex == -1)return 1;
   int retVal = getSourceInfo(ifName, sourceMac, &sourceIp, &subMaskBin);

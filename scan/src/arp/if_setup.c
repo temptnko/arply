@@ -18,24 +18,24 @@ int getIfIndex(char *ifName){
   return index;
 }
 
-int getCommandOutput(const char *command, char *buf, size_t bufSize){
-  if(!command || !buf || !bufSize){
+int plsIf(char buf[48]){
+  struct ifaddrs *ifaddr = {0};
+  int family;
+
+  if(getifaddrs(&ifaddr) == -1){
+    perror("getifaddrs");
     return -1;
   }
-  buf[0] = '\0'; 
-  FILE *cmd = popen(command, "r");
-  if(!cmd)return -1;
 
-  if(!fgets(buf, bufSize, cmd)){
-    pclose(cmd);
-    buf[0] = '\0';
-    return -1;
+  for(struct ifaddrs *ifa = ifaddr; ifa != NULL; ifa = ifa->ifa_next){
+    if(ifa->ifa_addr == NULL)continue;
+    family = ifa->ifa_addr->sa_family;
+    if(family != AF_INET)continue;
+    if(strcmp(ifa->ifa_name, "lo") && !strstr(ifa->ifa_name, "vif")){
+      strcpy(buf, ifa->ifa_name);
+    }
   }
-  
-  buf[strcspn(buf, "\r\n")] = '\0';
 
-  pclose(cmd);  
+  freeifaddrs(ifaddr);
   return 0;
 }
-
-

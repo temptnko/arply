@@ -8,8 +8,7 @@
 extern "C" {
 #endif
 
-
-int getCommandOutput(const char *command, char *buf, size_t bufSize);
+int plsIf(char buf[48]);
 int getIfIndex(char *ifName);
 
 #ifdef __cplusplus
