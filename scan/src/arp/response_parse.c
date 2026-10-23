@@ -14,10 +14,10 @@ int parseResponse(uint8_t *buffer, uint32_t sourceIp, uint32_t targetIp, uint8_t
     opened = 1;
   }
   
-  if(ntohs(arp_reply->eth.h_proto) != ETH_P_ARP)return -1;
-  if(ntohs(arp_reply->arp.oper) != ARP_REPLY)return -1;
-  if(ntohl(arp_reply->arp.tpa) != sourceIp)return -1;
-  if(ntohl(arp_reply->arp.spa) != targetIp)return -1;
+  if(ntohs(arp_reply->eth.h_proto) != ETH_P_ARP)goto cleanup;
+  if(ntohs(arp_reply->arp.oper) != ARP_REPLY)goto cleanup;
+  if(ntohl(arp_reply->arp.tpa) != sourceIp)goto cleanup;
+  if(ntohl(arp_reply->arp.spa) != targetIp)goto cleanup;
 
   fprintf(stream, "####################\n");
   fprintf(stream, "Sender IP: %s\n", inet_ntoa(*(struct in_addr*)&arp_reply->arp.spa));
@@ -27,10 +27,18 @@ int parseResponse(uint8_t *buffer, uint32_t sourceIp, uint32_t targetIp, uint8_t
       arp_reply->arp.sha[2], arp_reply->arp.sha[3],
       arp_reply->arp.sha[4], arp_reply->arp.sha[5]);
   }
-  fprintf(stream, "####################\n\n");
+  fprintf(stream, "####################\n");
   fflush(stream);
   if(opened == 1){
     fclose(stream);
   }
   return 0;
+
+  cleanup:
+    if(opened == 1){
+      fclose(stream);
+      return -1;
+    }else{
+      return -1;
+    }
 };

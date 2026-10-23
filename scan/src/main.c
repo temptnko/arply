@@ -6,7 +6,7 @@
 #include "options.h"
 
 void printError(char *error){
-  printf("%s\n", error);
+  fprintf(stderr, "%s\n", error);
   printf("For help use -h or --help flag\n");
 }
 
@@ -95,7 +95,7 @@ int main(int argc, char *argv[]){
           return 1;
         }
         uint32_t e = validIp(optarg);
-        if(s == 1){
+        if(e == 1){
           printError("wrong ip format");
           return 1;
         }
