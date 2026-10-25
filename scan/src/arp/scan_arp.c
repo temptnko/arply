@@ -78,8 +78,19 @@ int scanArp(const options_t *options){
     struct in_addr a = {0};
     a.s_addr = htonl(ip);
 
+    FILE *stream = stdout;
     if(options->recursive == 1){
       printf("sent to: %s\n", inet_ntoa(a));
+    }else{
+      if(options->output == 1 && options->file != NULL){
+        stream = fopen(options->file, "a");
+        fprintf(stream, "IP address      MAC address");
+        fflush(stream);
+        fclose(stream);
+      }else{
+        fprintf(stdout, "IP address      MAC address");
+        fflush(stream);
+      }
     }
     long long deadline = nowMs() + 500;
     while(1){
