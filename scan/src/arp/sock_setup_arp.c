@@ -1,22 +1,21 @@
-#include <sys/socket.h>
+#include "../include/arp/sock_setup_arp.h"
 #include <arpa/inet.h>
 #include <stdio.h>
 #include <string.h>
-#include <errno.h>
-#include "arp/sock_setup_arp.h"
+#include <sys/socket.h>
 
-int settupSocket(){
-    int packetSock = socket(AF_PACKET, SOCK_RAW, htons(ETH_P_ARP));
-    if(packetSock < 0){
-        perror("socket");
-        return -1;
-    }
-    return packetSock;
+int settupSocket() {
+  int packetSock = socket(AF_PACKET, SOCK_RAW, htons(ETH_P_ARP));
+  if (packetSock < 0) {
+    perror("socket");
+    return -1;
+  }
+  return packetSock;
 }
 
-struct arp_packet buildFrame(uint8_t source[6], uint32_t spa, uint32_t tpa){ 
+struct arp_packet buildFrame(uint8_t source[6], uint32_t spa, uint32_t tpa) {
   struct ethhdr eth = {0};
-  
+
   eth.h_proto = htons(ETH_P_ARP);
   memcpy(eth.h_source, source, 6);
   memcpy(eth.h_dest, "\xff\xff\xff\xff\xff\xff", 6);
@@ -33,8 +32,8 @@ struct arp_packet buildFrame(uint8_t source[6], uint32_t spa, uint32_t tpa){
   arp.spa = htonl(spa);
 
   struct arp_packet frame = {0};
-    frame.eth = eth;
-    frame.arp = arp;
+  frame.eth = eth;
+  frame.arp = arp;
 
-  return frame; 
+  return frame;
 }

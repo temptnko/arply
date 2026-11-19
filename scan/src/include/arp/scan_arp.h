@@ -1,7 +1,7 @@
 #ifndef SCAN_ARP_H
 #define SCAN_ARP_H
 
-#include "options.h"
+#include "../options.h"
 
 #ifdef __cplusplus
 extern "C" {

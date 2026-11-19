@@ -20,8 +20,6 @@ src/arp/sock_setup_ioctl.c
 echo "cleaning old executable"
 rm -f "$BIN_DIR/$PROGRAM"
 
-mkdir -p "$BIN_DIR"
-
 echo "Compiling $PROGRAM"
 
 gcc $CFLAGS $INCLUDES $SOURCES -o "$BIN_DIR/$PROGRAM"

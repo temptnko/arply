@@ -10,6 +10,7 @@ extern "C" {
 
 int plsIf(char buf[48]);
 int getIfIndex(char *ifName);
+int ifNameCheck(char *ifName);
 
 #ifdef __cplusplus
 }

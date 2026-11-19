@@ -14,6 +14,8 @@ extern "C" {
     uint8_t mac;
     uint8_t output;
     char *file;
+    uint8_t interface;
+    char *ifName;
     uint8_t start;
     uint32_t startIp;
     uint8_t end;
