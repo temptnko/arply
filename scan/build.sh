@@ -13,6 +13,9 @@ src/main.c
 src/arp/if_setup.c
 src/arp/response_parse.c
 src/arp/scan_arp.c
+src/arp/slow_scan.c
+src/arp/fast_scan.c
+src/arp/time_manage.c
 src/arp/sock_setup_arp.c
 src/arp/sock_setup_ioctl.c
 "

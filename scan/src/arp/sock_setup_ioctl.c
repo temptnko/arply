@@ -45,9 +45,6 @@ int getSourceInfo(char *ifName, uint8_t sha[6], uint32_t *sourceIp,
 
   struct sockaddr_in *ip = (struct sockaddr_in *)&ifr.ifr_addr;
   *sourceIp = ntohl(ip->sin_addr.s_addr);
-  struct in_addr a = {0};
-  a.s_addr = htonl(*sourceIp);
-  printf("shit i fetched: %s\n", inet_ntoa(a));
 
   close(fd);
   return 0;

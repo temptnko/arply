@@ -23,8 +23,10 @@ int parseResponse(uint8_t *buffer, uint32_t sourceIp, uint32_t targetIp,
     goto cleanup;
   if (ntohl(arp_reply->arp.tpa) != sourceIp)
     goto cleanup;
-  if (ntohl(arp_reply->arp.spa) != targetIp)
-    goto cleanup;
+  if (targetIp != 0) {
+    if (ntohl(arp_reply->arp.spa) != targetIp)
+      goto cleanup;
+  }
   struct in_addr a = {0};
   a.s_addr = arp_reply->arp.spa;
   fprintf(stream, "Sender IP: %s\n", inet_ntoa(a));
@@ -43,8 +45,6 @@ int parseResponse(uint8_t *buffer, uint32_t sourceIp, uint32_t targetIp,
 cleanup:
   if (opened == 1) {
     fclose(stream);
-    return -1;
-  } else {
-    return -1;
   }
+  return -1;
 };

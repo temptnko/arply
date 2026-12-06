@@ -19,13 +19,15 @@ void printUsage(void) {
       "discovery + mac "
       "addr find)\n"
       "Flags:\n"
-      "  -h,                 --help                    show help\n"
-      "  -r,                 --recursive               see each sent request\n"
-      "  -m,                 --mac                     get each device mac "
+      "  -h,                  --help                    show help\n"
+      "  -r,                  --recursive               see each sent request\n"
+      "  -m,                  --mac                     get each device mac "
+      "  -Q,                  --quick                   does a quick but loud "
+      "scan"
       "addr (auto adds arp protocol)\n"
       "  -I <interface name>, --interface              specify interface to "
       "scan\n"
-      "  -o <file>, --output <file>                    specify a output "
+      "  -o <file>,           --output                 specify a output "
       "destination file\n"
       "  --start <IPv4 adsdress>                       from which IP to start "
       "(IPv4)\n"
@@ -40,6 +42,7 @@ static struct option longOptions[] = {
     {"arp", no_argument, 0, 'a'},
     {"recursive", no_argument, 0, 'r'},
     {"mac", no_argument, 0, 'm'},
+    {"quick", no_argument, 0, 'Q'},
     {"interface", required_argument, 0, 'I'},
     {"output", required_argument, 0, 'o'},
     {"start", required_argument, 0, OPTION_START},
@@ -58,8 +61,8 @@ int main(int argc, char *argv[]) {
   int optionVal;
   options_t options = {0};
 
-  while ((optionVal = getopt_long(argc, argv, "harmI:o:", longOptions, NULL)) !=
-         -1) {
+  while ((optionVal =
+              getopt_long(argc, argv, "harmQI:o:", longOptions, NULL)) != -1) {
     switch (optionVal) {
     case 'h':
       printUsage();
@@ -73,6 +76,9 @@ int main(int argc, char *argv[]) {
     case 'm':
       options.mac = 1;
       options.arp = 1;
+      break;
+    case 'Q':
+      options.quick = 1;
       break;
     case 'o':
       options.output = 1;
