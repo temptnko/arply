@@ -16,6 +16,5 @@ Use it only on networks you own or have permission to scan. ARP discovery is lim
 From the repository root:
 
 ```bash
-mkdir -p scan/bin
-cd scan
+cd scan/
 ./install.sh
