@@ -18,4 +18,4 @@ From the repository root:
 ```bash
 mkdir -p scan/bin
 cd scan
-./build.sh
+./install.sh
