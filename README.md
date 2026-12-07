@@ -13,7 +13,7 @@ Use it only on networks you own or have permission to scan. ARP discovery is lim
 
 ## Build
 First cone project: 
-```git clone https://github.com/temptnko/arply
+```git clone https://github.com/temptnko/arply```
 
 From the repository root:
 
