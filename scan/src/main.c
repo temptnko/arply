@@ -14,10 +14,6 @@ void printUsage(void) {
   fprintf(
       stdout,
       "Usage: sudo arply [flags]\n"
-      "Protocols:\n"
-      "  -a, --arp                                     ARP protocol (host "
-      "discovery + mac "
-      "addr find)\n"
       "Flags:\n"
       "  -h,                  --help                    show help\n"
       "  -r,                  --recursive               see each sent request\n"
@@ -39,7 +35,6 @@ enum { OPTION_START = 100, OPTION_END = 101 };
 
 static struct option longOptions[] = {
     {"help", no_argument, 0, 'h'},
-    {"arp", no_argument, 0, 'a'},
     {"recursive", no_argument, 0, 'r'},
     {"mac", no_argument, 0, 'm'},
     {"quick", no_argument, 0, 'Q'},
@@ -61,21 +56,17 @@ int main(int argc, char *argv[]) {
   int optionVal;
   options_t options = {0};
 
-  while ((optionVal =
-              getopt_long(argc, argv, "harmQI:o:", longOptions, NULL)) != -1) {
+  while ((optionVal = getopt_long(argc, argv, "hrmQI:o:", longOptions, NULL)) !=
+         -1) {
     switch (optionVal) {
     case 'h':
       printUsage();
       return 0;
-    case 'a':
-      options.arp = 1;
-      break;
     case 'r':
       options.recursive = 1;
       break;
     case 'm':
       options.mac = 1;
-      options.arp = 1;
       break;
     case 'Q':
       options.quick = 1;
@@ -127,15 +118,8 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  if (options.arp == 0) {
-    printError("no protocol selected");
+  if (scanArp(&options) != 0) {
     return 1;
   }
-  if (options.arp == 1) {
-    if (scanArp(&options) != 0) {
-      return 1;
-    }
-  }
-
   return 0;
 }

@@ -8,7 +8,6 @@ extern "C" {
 #endif
 
 typedef struct {
-  uint8_t arp;
   uint8_t recursive;
   uint8_t mac;
   uint8_t quick;
