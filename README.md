@@ -20,3 +20,27 @@ From the repository root:
 ```bash
 cd scan/
 ./install.sh
+```
+## How to run
+run: ``` sudo arply [flags]  ``` to list flags
+
+## Options
+```  
+Flags:
+
+    -h, --help — Show help
+    -r, --recursive — Show each sent request
+    -m, --mac — Get each device’s MAC address
+    -Q, --quick — Perform a quick but loud scan; automatically enables the ARP protocol
+    -I <interface name>, --interface — Specify the interface to scan
+    -o <file>, --output — Specify an output file
+    --start <IPv4 address> — IPv4 address to start from
+    --end <IPv4 address> — IPv4 address to end at
+
+```
+
+## Example
+For default scan run: ```sudo arply -arm  ```
+This slowly scans active interface and reports back into stdout listing each reply (showing IP and MAC address of each device).
+
+**Note:** This program must be run with root privileges (ignoring -h flag).
