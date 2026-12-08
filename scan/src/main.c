@@ -13,7 +13,7 @@ void printError(char *error) {
 void printUsage(void) {
   fprintf(
       stdout,
-      "Usage: arply [flags]\n"
+      "Usage: sudo arply [flags]\n"
       "Protocols:\n"
       "  -a, --arp                                     ARP protocol (host "
       "discovery + mac "
