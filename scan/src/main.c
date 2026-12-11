@@ -17,7 +17,7 @@ void printUsage(void) {
       "Flags:\n"
       "  -h,                  --help                    show help\n"
       "  -r,                  --recursive               see each sent request\n"
-      "  -m,                  --mac                     get each device mac "
+      "  -m,                  --mac                     get each device mac\n"
       "  -Q,                  --quick                   does a quick but loud "
       "scan"
       "addr (auto adds arp protocol)\n"
