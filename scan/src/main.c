@@ -1,7 +1,10 @@
 #include "include/arp/scan_arp.h"
 #include "include/options.h"
 #include <arpa/inet.h>
+#include <bits/getopt_core.h>
 #include <getopt.h>
+#include <netinet/in.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -44,16 +47,18 @@ static struct option longOptions[] = {
     {"end", required_argument, 0, OPTION_END},
     {0, 0, 0, 0}};
 
-uint32_t validIp(char *ip) {
+bool validIp(char *ip, uint32_t *validatedIp) {
   struct in_addr addr = {0};
   if (inet_pton(AF_INET, ip, &addr) != 1) {
-    return 1;
+    return false;
   }
-  return addr.s_addr;
+  *validatedIp = ntohl(addr.s_addr);
+  return true;
 }
 
 int main(int argc, char *argv[]) {
   int optionVal;
+  uint32_t validatedIp;
   options_t options = {0};
 
   while ((optionVal = getopt_long(argc, argv, "hrmQI:o:", longOptions, NULL)) !=
@@ -93,12 +98,11 @@ int main(int argc, char *argv[]) {
         printError("specify ip to start from\n");
         return 1;
       }
-      uint32_t s = validIp(optarg);
-      if (s == 1) {
+      if (!validIp(optarg, &validatedIp)) {
         printError("wrong ip format");
         return 1;
       }
-      options.startIp = s;
+      options.startIp = validatedIp;
       break;
     case OPTION_END:
       options.end = 1;
@@ -106,15 +110,14 @@ int main(int argc, char *argv[]) {
         printError("specify ip to end at\n");
         return 1;
       }
-      uint32_t e = validIp(optarg);
-      if (e == 1) {
+      if (!validIp(optarg, &validatedIp)) {
         printError("wrong ip format");
         return 1;
       }
-      options.endIp = e;
+      options.endIp = validatedIp;
       break;
     default:
-      break;
+      return 1;
     }
   }
 

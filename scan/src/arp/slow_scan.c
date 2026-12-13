@@ -65,6 +65,10 @@ int slowScan(scan_args_t *args) {
             return 1;
           }
         }
+        if ((size_t)bytesRecv < sizeof(struct arp_packet)) {
+          continue;
+        }
+
         if (parseResponse(args->buffer, args->sourceIp, ip, args->options->mac,
                           args->options->output, args->options->file) == -1) {
           continue;

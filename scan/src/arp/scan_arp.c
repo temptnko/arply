@@ -16,6 +16,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/types.h>
+#include <unistd.h>
 
 int scanArp(options_t *options) {
   char ifName[48] = {0};
@@ -25,27 +26,33 @@ int scanArp(options_t *options) {
   struct sockaddr_ll socket_addr = {0};
 
   int fdArp = settupSocket();
+  if (fdArp == -1)
+    return 1;
 
   if (options->interface) {
     if (ifNameCheck(options->ifName) == 0) {
       strcpy(ifName, options->ifName);
     } else {
       fprintf(stderr, "unable to scan this interface: check your spelling\n");
+      close(fdArp);
       return 1;
     }
   } else {
-    if (plsIf(ifName) == -1)
+    if (plsIf(ifName) == -1) {
+      close(fdArp);
       return 1;
+    }
   }
   int ifIndex = getIfIndex(ifName);
-  if (ifIndex == -1)
+  if (ifIndex == -1) {
+    close(fdArp);
     return 1;
+  }
   int retVal = getSourceInfo(ifName, sourceMac, &sourceIp, &subMaskBin);
   if (retVal < 0) {
-    return retVal;
-  }
-  if (fdArp == -1)
+    close(fdArp);
     return 1;
+  }
 
   uint32_t network = sourceIp & subMaskBin;
   uint32_t broadcast = network | ~subMaskBin;
@@ -55,6 +62,7 @@ int scanArp(options_t *options) {
   if (options->start == 1) {
     if (startIp < options->startIp || options->startIp >= broadcast) {
       fprintf(stderr, "wrong start IP: IP is out of range\n");
+      close(fdArp);
       return 1;
     }
     startIp = options->startIp;
@@ -63,6 +71,7 @@ int scanArp(options_t *options) {
     endIp = options->endIp;
     if (endIp < startIp || endIp >= broadcast) {
       fprintf(stderr, "wrong end IP: IP is out of range\n");
+      close(fdArp);
       return 1;
     }
   }
@@ -86,11 +95,15 @@ int scanArp(options_t *options) {
   memcpy(args.sourceMac, sourceMac, sizeof(sourceMac));
 
   if (options->quick == 1) {
-    if (fastScan(&args) != 0)
+    if (fastScan(&args) != 0) {
+      close(fdArp);
       return 1;
+    }
   } else {
-    if (slowScan(&args) != 0)
+    if (slowScan(&args) != 0) {
+      close(fdArp);
       return 1;
+    }
   }
   return 0;
 }
